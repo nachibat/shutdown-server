@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apagar Servidor</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .container {
+        text-align: center;
+    }
+    button {
+        background: #e63946;
+        border: none;
+        padding: 20px 40px;
+        font-size: 1.5rem;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    button:hover {
+        background: #c1121f;
+        transform: scale(1.05);
+    }
+    
+    /* Estilos del Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal {
+        background: #1a1a1a;
+        border: 2px solid #333;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        animation: slideIn 0.3s ease;
+    }
+    
+    .modal-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .modal h2 {
+        margin: 0 0 15px 0;
+        font-size: 1.5rem;
+        color: #fff;
+    }
+    
+    .modal p {
+        margin: 0 0 25px 0;
+        color: #aaa;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+    
+    .modal-btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+    }
+    
+    .modal-btn-cancel {
+        background: #333;
+        color: #fff;
+    }
+    
+    .modal-btn-cancel:hover {
+        background: #444;
+        transform: translateY(-2px);
+    }
+    
+    .modal-btn-confirm {
+        background: #e63946;
+        color: white;
+    }
+    
+    .modal-btn-confirm:hover {
+        background: #c1121f;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Control del Servidor</h1>
+        <button onclick="mostrarModal()">Apagar Servidor</button>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-icon">⚠️</div>
+            <h2>¿Apagar el Servidor?</h2>
+            <p>Esta acción apagará completamente el servidor. ¿Estás seguro de que querés continuar?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmarApagado()">Sí, Apagar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function mostrarModal() {
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+    
+    function cerrarModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+    
+    function confirmarApagado() {
+        cerrarModal();
+        fetch('/shutdown', { method: 'POST' })
+            .then(() => alert('Servidor apagándose...'))
+            .catch(() => alert('Error al apagar'));
+    }
+    
+    // Cerrar modal al hacer clic fuera de él
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            cerrarModal();
+        }
+    });
+    
+    // Cerrar modal con tecla Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            cerrarModal();
+        }
+    });
+    </script>
+</body>
+</html>
