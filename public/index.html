@@ -18,6 +18,47 @@
     .container {
         text-align: center;
     }
+    
+    /* Indicador de estado */
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 auto 20px auto;
+        padding: 10px 20px;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.05);
+        font-size: 0.9rem;
+        width: fit-content;
+    }
+    
+    .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+    
+    .status-dot.online {
+        background: #06d6a0;
+        box-shadow: 0 0 10px #06d6a0;
+    }
+    
+    .status-dot.offline {
+        background: #e63946;
+        box-shadow: 0 0 10px #e63946;
+        animation: none;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
+    
     button {
         background: #e63946;
         border: none;
@@ -28,9 +69,16 @@
         cursor: pointer;
         transition: all 0.3s ease;
     }
-    button:hover {
+    
+    button:hover:not(:disabled) {
         background: #c1121f;
         transform: scale(1.05);
+    }
+    
+    button:disabled {
+        background: #555;
+        cursor: not-allowed;
+        opacity: 0.5;
     }
     
     /* Estilos del Modal */
@@ -143,7 +191,14 @@
 <body>
     <div class="container">
         <h1>Control del Servidor</h1>
-        <button onclick="mostrarModal()">Apagar Servidor</button>
+        
+        <!-- Indicador de estado -->
+        <div class="status-indicator">
+            <span class="status-dot online" id="statusDot"></span>
+            <span id="statusText">Conectado</span>
+        </div>
+        
+        <button id="shutdownBtn" onclick="mostrarModal()">Apagar Servidor</button>
     </div>
 
     <!-- Modal -->
@@ -159,7 +214,35 @@
         </div>
     </div>
 
+    <!-- Socket.IO Client -->
+    <script src="/socket.io/socket.io.js"></script>
     <script>
+    const socket = io();
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const shutdownBtn = document.getElementById('shutdownBtn');
+    
+    // Manejar conexión
+    socket.on('connect', () => {
+        statusDot.className = 'status-dot online';
+        statusText.textContent = 'Conectado';
+        shutdownBtn.disabled = false;
+    });
+    
+    // Manejar desconexión
+    socket.on('disconnect', () => {
+        statusDot.className = 'status-dot offline';
+        statusText.textContent = 'Desconectado';
+        shutdownBtn.disabled = true;
+    });
+    
+    // Manejar notificación de apagado
+    socket.on('servidor-apagando', () => {
+        statusDot.className = 'status-dot offline';
+        statusText.textContent = 'Servidor apagándose...';
+        shutdownBtn.disabled = true;
+    });
+    
     function mostrarModal() {
         document.getElementById('modalOverlay').classList.add('active');
     }
@@ -171,8 +254,13 @@
     function confirmarApagado() {
         cerrarModal();
         fetch('/shutdown', { method: 'POST' })
-            .then(() => alert('Servidor apagándose...'))
-            .catch(() => alert('Error al apagar'));
+            .then(() => {
+                statusText.textContent = 'Apagando...';
+            })
+            .catch(() => {
+                console.error('Error al apagar');
+                alert('Error al apagar');
+            });
     }
     
     // Cerrar modal al hacer clic fuera de él
